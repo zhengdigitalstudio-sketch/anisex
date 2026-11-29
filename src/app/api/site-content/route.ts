@@ -90,11 +90,7 @@ export async function PATCH(request: Request) {
   } catch (error) {
     console.error("PATCH /api/site-content error:", error);
     return NextResponse.json(
-      {
-        error: "Gagal menyimpan konten situs.",
-        debug: error instanceof Error ? error.message : String(error),
-        code: typeof error === "object" && error && "code" in error ? (error as { code: string }).code : undefined,
-      },
+      { error: "Gagal menyimpan konten situs." },
       { status: 500 }
     );
   }
