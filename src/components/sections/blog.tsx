@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -105,7 +106,11 @@ export function Blog() {
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.55, delay: i * 0.12 }}
               >
-                <Card className="group rounded-md border border-border bg-card overflow-hidden shadow-none hover:border-accent/50 transition-colors py-0 gap-0 h-full flex flex-col">
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="group block h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                >
+                <Card className="rounded-md border border-border bg-card overflow-hidden shadow-none hover:border-accent/50 transition-colors py-0 gap-0 h-full flex flex-col">
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <Image
                       src={post.image}
@@ -131,6 +136,7 @@ export function Blog() {
                     </span>
                   </CardContent>
                 </Card>
+                </Link>
               </motion.article>
             ))}
           </div>
