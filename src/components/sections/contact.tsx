@@ -213,7 +213,7 @@ export function Contact() {
                     <FormItem>
                       <FormLabel>Subject</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Inquiry for Coconut Derivative Products" {...field} />
+                        <Input placeholder="e.g. Inquiry for Thermal Coal" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

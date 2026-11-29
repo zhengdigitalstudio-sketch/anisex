@@ -199,16 +199,16 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: "At the Processing Factory",
   },
   {
-    src: "/images/DI-GUDANG-COCOPEAT-150x150.jpeg",
-    caption: "Cocopeat Warehouse",
+    src: "/images/coal-thermal.png",
+    caption: "Thermal Coal Stockpile",
   },
   {
-    src: "/images/WhatsApp-Image-2022-07-11-at-21.49.52-300x300.jpeg",
-    caption: "Product Oven Process",
+    src: "/images/coal-coking.png",
+    caption: "Coking Coal Quality Check",
   },
   {
-    src: "/images/hasil-olah-pabrik-150x150.jpeg",
-    caption: "Factory Processed Product",
+    src: "/images/coal-anthracite.png",
+    caption: "Anthracite Screening & Packing",
   },
   {
     src: "/images/logistics-ship.jpg",
@@ -222,59 +222,31 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 
 export const PRODUCT_CATEGORIES = [
   {
-    slug: "coconut-derivative",
-    label: "Coconut Derivative",
+    slug: "thermal-coal",
+    label: "Thermal Coal",
     description:
-      "Cocopeat, copra, desiccated coconut, coconut milk & cream, coconut flour and palm sugar — processed from the tree of life.",
-    image: "/images/COCOPEAT-150x150.jpeg",
+      "Indonesian thermal coal (sub-bituminous to bituminous) for power plants and industrial boilers — reliable calorific value, screened and ready to ship.",
+    image: "/images/coal-thermal.png",
   },
   {
-    slug: "spices",
-    label: "Spices",
+    slug: "coking-coal",
+    label: "Coking Coal",
     description:
-      "The heritage of the spice islands: cardamom, cloves, pepper, vanilla, turmeric, ginger, tea and the finest Indonesian coffees.",
-    image: "/images/WhatsApp-Image-2022-07-09-at-20.11.16-300x225.jpeg",
+      "Metallurgical coking coal for steelmaking — high carbon and low impurities, suitable for coke production and blast furnaces.",
+    image: "/images/coal-coking.png",
   },
   {
-    slug: "fruits",
-    label: "Fruits",
+    slug: "anthracite-coal",
+    label: "Anthracite Coal",
     description:
-      "Fresh tropical fruits harvested at peak ripeness: mangosteen, salak, dragon fruit, avocado, durian, banana cavendish and more.",
-    image: "/images/WhatsApp-Image-2022-07-09-at-20.00.05-150x150.jpeg",
-  },
-  {
-    slug: "charcoal-briquettes",
-    label: "Charcoal Briquettes",
-    description:
-      "Premium coconut charcoal briquettes for shisha and BBQ — long burning, odorless, 100% natural.",
-    image: "/images/WhatsApp-Image-2022-07-30-at-10.07.35-150x150.jpeg",
-  },
-  {
-    slug: "oil",
-    label: "Oil",
-    description:
-      "RBD coconut oil, crude coconut oil and virgin coconut oil (VCO) with premium grade quality.",
-    image: "/images/WhatsApp-Image-2022-07-30-at-16.05.24-150x150.jpeg",
-  },
-  {
-    slug: "batubara",
-    label: "Batubara (Coal)",
-    description:
-      "Indonesian thermal coal and anthracite for industrial energy and export — high calorific value, screened and ready to ship.",
-    image: "/images/batubara.png",
-  },
-  {
-    slug: "other-product",
-    label: "Other Product",
-    description:
-      "Yellow corn, tapioca flour, palm broom stick, recycled HDPE/LDPE plastics and other quality commodities.",
-    image: "/images/WhatsApp-Image-2022-07-09-at-23.07.21-150x150.jpeg",
+      "Premium anthracite — the highest rank of coal: hard, glossy and high-carbon, for industrial and metallurgical applications.",
+    image: "/images/coal-anthracite.png",
   },
 ] as const;
 
 export const STATS = [
-  { value: "7", label: "Product Categories" },
-  { value: "85+", label: "Product Variants" },
+  { value: "3", label: "Coal Categories" },
+  { value: "Premium", label: "Indonesian Coal" },
   { value: "2022", label: "Year Established" },
   { value: "100%", label: "Commitment" },
 ];
@@ -430,7 +402,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     eyebrow: "Our Products",
     title: "Premium Indonesian Commodity Products",
     subtitle:
-      "Seven categories of export-ready products, prepared carefully to meet the needs of importers from all over the world.",
+      "Three coal categories — thermal, coking, and anthracite — prepared carefully to meet the needs of industrial buyers and importers from all over the world.",
   },
   process: {
     number: "03",
