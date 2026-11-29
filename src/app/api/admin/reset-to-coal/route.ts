@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { compare } from "bcryptjs";
 import { db } from "@/lib/db";
-import { PRODUCT_CATEGORIES, STATS } from "@/lib/site-data";
+import { PRODUCT_CATEGORIES } from "@/lib/site-data";
 
 export const dynamic = "force-dynamic";
 
 // One-off production reset, runnable from the deployed server (which holds the
 // Turso credentials). Gated by the same CMS password (bcrypt vs
 // CMS_PASSWORD_HASH) so only an admin can trigger it. Clears every product,
-// product image and blog post, then sets the three coal categories + hero stats,
-// preserving other site-content the admin edited. Mirrors scripts/reset-to-coal.ts.
+// product image and blog post, then deletes the site-content row so the app
+// falls back to the coal DEFAULT_SITE_CONTENT (coal nav, hero, about, gallery).
+// Mirrors scripts/reset-to-coal.ts.
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => ({}))) as {
@@ -46,32 +47,12 @@ export async function POST(request: Request) {
     const images = await db.productImage.deleteMany({});
     const posts = await db.blogPost.deleteMany({});
 
-    const row = await db.siteContent.findUnique({ where: { id: "site" } });
-    let stored: Record<string, unknown> = {};
-    if (row?.data) {
-      try {
-        stored = JSON.parse(row.data) as Record<string, unknown>;
-      } catch {
-        stored = {};
-      }
-    }
-    stored.categories = PRODUCT_CATEGORIES.map((c) => ({
-      slug: c.slug,
-      label: c.label,
-      description: c.description,
-      image: c.image,
-    }));
-    const hero = (stored.hero && typeof stored.hero === "object"
-      ? { ...(stored.hero as Record<string, unknown>) }
-      : {}) as Record<string, unknown>;
-    hero.stats = STATS;
-    stored.hero = hero;
-
-    await db.siteContent.upsert({
-      where: { id: "site" },
-      create: { id: "site", data: JSON.stringify(stored) },
-      update: { data: JSON.stringify(stored) },
-    });
+    // Drop the stored site-content row entirely so the app falls back to the
+    // coal DEFAULT_SITE_CONTENT (coal nav, hero, about, gallery, meta). The old
+    // stored row held the pre-pivot coconut/agriculture content (nav with Blog,
+    // cocopeat gallery, coconut text); preserving it would keep that. The admin
+    // re-edits and re-uploads from /admin after the reset.
+    await db.siteContent.deleteMany({});
 
     return NextResponse.json({
       success: true,

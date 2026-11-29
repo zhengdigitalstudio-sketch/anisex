@@ -47,13 +47,13 @@ export const ABOUT_IMAGES = {
 export const WHY_US_IMAGE = "/images/handshake-partnership.jpg";
 
 export const HERO_TEXT =
-  "Since the first, Indonesia has been known as a tropical country that is rich in natural products such as herbs and spices and other quality products. Indonesia has exported agricultural products to various countries around the world, and PT. Anis Export Indonesia, can prepare the needs of importers from all over the world and export various kinds of products that can be exported abroad including from agriculture, plantations, animal husbandry, fisheries and others.";
+  "Indonesia is one of the world's largest coal exporters, and PT. Anis Export Indonesia supplies thermal, coking and anthracite coal to importers worldwide — with consistent specifications, independent quality analysis, and complete export documentation for every shipment.";
 
 export const ABOUT_TEXT =
-  "As a young generation, we want to contribute to promoting natural products from Indonesia, so that they can have a greater positive impact on those involved in this business, as well as continue the struggle of our ancestors to bring these products to the world market.";
+  "We connect international buyers with Indonesia's coal resources. From mine to shipment, we handle quality control, specification sheets, sampling and export documentation so importers receive cargo that matches what was promised — on time, every time.";
 
 export const VISION =
-  "To be the best exporter company in Indonesia for the spice sector and other products and always improve quality and quantity. Growing as a reliable and detail-oriented exporter company.";
+  "To be a reliable, detail-oriented Indonesian coal exporter — delivering consistent quality across thermal, coking and anthracite coal, and building long-term trust with importers worldwide.";
 
 export const MISSION = [
   "Provide the best customer service and establish good cooperation with our suppliers and partners.",
@@ -373,17 +373,17 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     text: HERO_TEXT,
     primaryCta: { label: "Explore Products", href: "#products" },
     secondaryCta: { label: "Start Exporting", href: "#contact" },
-    badges: ["Certified & Trusted", "100% Natural Products", "Worldwide Shipping"],
+    badges: ["Certified & Trusted", "Consistent Specifications", "Worldwide Shipping"],
     slides: [...HERO_SLIDES],
     stats: [...STATS],
   },
   about: {
     number: "01",
     eyebrow: "About Us",
-    title: "Bringing the Richness of Indonesia to the World Market",
+    title: "Bringing Indonesia's Coal to the World Market",
     text: ABOUT_TEXT,
     highlights: [
-      "Sourced directly from trusted local farmers",
+      "Sourced directly from trusted Indonesian coal mines",
       "International quality standards & certification",
       "Competitive pricing with transparent process",
       "Complete export documentation handled for you",

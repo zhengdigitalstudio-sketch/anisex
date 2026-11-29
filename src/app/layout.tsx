@@ -17,14 +17,16 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "PT. Anis Export Indonesia - We take your business to next level",
   description:
-    "PT. Anis Export Indonesia — Indonesian exporter of coconut derivative products, spices, fruits, charcoal briquettes, oils and more. We prepare the needs of importers from all over the world.",
+    "PT. Anis Export Indonesia — Indonesian exporter of thermal coal, coking coal and anthracite coal. Consistent specifications, independent quality analysis, and complete export documentation for importers worldwide.",
   keywords: [
     "export indonesia",
-    "coconut derivative",
-    "spices",
-    "charcoal briquettes",
-    "coconut oil",
-    "indonesian fruits",
+    "thermal coal",
+    "coking coal",
+    "anthracite coal",
+    "indonesian coal",
+    "coal exporter",
+    "steam coal",
+    "metallurgical coal",
   ],
   icons: {
     icon: "/images/cropped-WhatsApp-Image-2022-07-16-at-21.53.33-1-32x32.jpeg",
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PT. Anis Export Indonesia",
     description:
-      "We take your business to next level. Exporting quality Indonesian natural products to the world.",
+      "Indonesian exporter of thermal, coking and anthracite coal — consistent specifications and complete export documentation for importers worldwide.",
     siteName: "Export Indonesia",
     type: "website",
   },
