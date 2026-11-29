@@ -5,16 +5,11 @@
 // about, gallery, footer, ...) is preserved -- only the categories and the hero
 // stats (which changed 7->3) are replaced.
 //
-// Run once against the production Turso database:
-//   DATABASE_URL="libsql://..." bun scripts/reset-to-coal.ts
-//
-// (Optional, if your Turso DB uses an auth token:
-//   DATABASE_URL="libsql://..." TURSO_AUTH_TOKEN="..." bun scripts/reset-to-coal.ts
-//  -- @prisma/client reads both automatically from the Prisma datasource.)
-import { PrismaClient } from "@prisma/client";
+// Run once against the production Turso database (uses the same hybrid client
+// as the app: TURSO_DATABASE_URL + TURSO_AUTH_TOKEN -> Turso libSQL adapter):
+//   TURSO_DATABASE_URL="libsql://..." TURSO_AUTH_TOKEN="..." bun scripts/reset-to-coal.ts
+import { db } from "../src/lib/db";
 import { PRODUCT_CATEGORIES, STATS } from "../src/lib/site-data";
-
-const db = new PrismaClient();
 
 async function main() {
   console.log("Resetting to coal-only catalog (production)...");
