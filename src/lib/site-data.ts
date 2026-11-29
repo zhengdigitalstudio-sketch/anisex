@@ -10,6 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Services", href: "#services" },
   { label: "Gallery", href: "#gallery" },
   { label: "Team", href: "#team" },
+  { label: "Blog", href: "#blog" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -157,6 +158,13 @@ export type TeamMember = {
   name: string;
   role: string;
   photo: string;
+};
+
+export type PartnerItem = {
+  name: string;
+  logo: string;
+  photo: string;
+  website: string;
 };
 
 export const TEAM_MEMBERS: TeamMember[] = [
@@ -345,6 +353,12 @@ export type SiteContent = {
     subtitle: string;
     members: TeamMember[];
   };
+  partners: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: PartnerItem[];
+  };
   contact: { number: string; eyebrow: string; title: string; subtitle: string };
   footer: {
     description: string;
@@ -446,6 +460,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     subtitle:
       "A dedicated team with deep experience in export operations, product quality and customer relations.",
     members: [...TEAM_MEMBERS],
+  },
+  // Partnership section. Starts empty on purpose: the section hides itself
+  // until the CMS adds at least one partner, so the site looks exactly like
+  // it did before this feature existed.
+  partners: {
+    eyebrow: "Partnership",
+    title: "Our Trusted Partners",
+    subtitle:
+      "Companies and institutions we work with — from mining and shipping to logistics and port operations.",
+    items: [],
   },
   contact: {
     number: "09",
