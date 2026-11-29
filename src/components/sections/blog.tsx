@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,8 +34,8 @@ export function Blog() {
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch("/api/blog")
+  const loadPosts = useCallback(() => {
+    fetch("/api/blog", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -43,6 +43,13 @@ export function Blog() {
       .then((data) => setPosts(data.posts ?? []))
       .catch((e) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    loadPosts();
+    // Refresh when the CMS creates/updates/deletes an article.
+    window.addEventListener("blog:changed", loadPosts);
+    return () => window.removeEventListener("blog:changed", loadPosts);
+  }, [loadPosts]);
 
   return (
     <section id="blog" className="py-20 sm:py-28 bg-background">

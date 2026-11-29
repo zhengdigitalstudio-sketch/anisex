@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
+import { MarkdownContent } from "@/components/markdown";
 
 // Reads live from Turso (same data source as /api/blog), so every request
 // reflects the latest published post. Mirrors the API route's caching policy.
@@ -72,13 +73,6 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  // The seed content uses blank-line separated paragraphs. Render each as its
-  // own <p> so long export-guide text stays readable on every screen size.
-  const paragraphs = post.content
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-
   return (
     <article className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -107,26 +101,21 @@ export default async function BlogPostPage({
           </time>
         </p>
 
-        <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-md border border-border">
-          <Image
-            src={post.image}
-            alt={post.title}
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-          />
-        </div>
+        {post.image && (
+          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-md border border-border">
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
+        )}
 
-        <div className="mt-10 space-y-6">
-          {paragraphs.map((paragraph, i) => (
-            <p
-              key={i}
-              className="text-base sm:text-lg leading-relaxed text-foreground/90"
-            >
-              {paragraph}
-            </p>
-          ))}
+        <div className="mt-10">
+          <MarkdownContent content={post.content} />
         </div>
 
         <div className="mt-12 border-t border-border pt-8">

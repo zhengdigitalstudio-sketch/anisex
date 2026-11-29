@@ -12,6 +12,7 @@ import { Blog } from "@/components/sections/blog";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
 import { ProductCMS } from "@/components/admin/product-cms";
+import { BlogCMS } from "@/components/admin/blog-cms";
 
 export default function Home() {
   return (
@@ -32,6 +33,7 @@ export default function Home() {
       </main>
       <Footer />
       <ProductCMS />
+      <BlogCMS />
     </div>
   );
 }
