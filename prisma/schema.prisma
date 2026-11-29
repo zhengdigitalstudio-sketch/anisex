@@ -48,3 +48,13 @@ model ContactMessage {
   message   String
   createdAt DateTime @default(now())
 }
+
+// Singleton row (id = "site") holding the editable website content as a JSON
+// string. Stored as String (not Json) for rock-solid SQLite/Turso compatibility.
+// The CMS edits this; the site reads it and deep-merges over the hardcoded
+// defaults in site-data.ts so the site never breaks even if the row is empty.
+model SiteContent {
+  id        String   @id
+  data      String   @default("{}")
+  updatedAt DateTime @updatedAt
+}

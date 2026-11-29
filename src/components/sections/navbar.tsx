@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { NAV_ITEMS, COMPANY } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 const emptySubscribe = () => () => {};
 
 export function Navbar() {
+  const c = useSiteContent();
+  const navItems = c.navbar.items;
+  const brand = c.brand;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#home");
@@ -25,7 +28,7 @@ export function Navbar() {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       // active section detection
-      const sections = NAV_ITEMS.map((i) => i.href.slice(1));
+      const sections = navItems.map((i) => i.href.slice(1));
       let current = "#home";
       for (const id of sections) {
         const el = document.getElementById(id);
@@ -38,7 +41,7 @@ export function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [navItems]);
 
   return (
     <header
@@ -64,7 +67,7 @@ export function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -118,7 +121,7 @@ export function Navbar() {
                     <Logo className="h-9 w-auto" />
                   </div>
                   <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-                    {NAV_ITEMS.map((item) => (
+                    {navItems.map((item) => (
                       <a
                         key={item.href}
                         href={item.href}
@@ -133,9 +136,9 @@ export function Navbar() {
                     ))}
                   </nav>
                   <div className="mt-6 border-t pt-4 text-sm text-muted-foreground">
-                    <p className="font-semibold text-foreground">{COMPANY.shortName}</p>
-                    <p className="mt-1">{COMPANY.phone}</p>
-                    <p className="break-all">{COMPANY.email}</p>
+                    <p className="font-semibold text-foreground">{brand.shortName}</p>
+                    <p className="mt-1">{brand.phone}</p>
+                    <p className="break-all">{brand.email}</p>
                   </div>
                 </SheetContent>
               </Sheet>

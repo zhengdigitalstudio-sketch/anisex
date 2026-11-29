@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { SERVICES } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { BadgeCheck, FileCheck2, Ship } from "lucide-react";
 
 const ICONS = [BadgeCheck, FileCheck2, Ship];
 
 export function Services() {
+  const { services } = useSiteContent();
+
   return (
     <section id="services" className="py-20 sm:py-28 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,27 +20,26 @@ export function Services() {
           transition={{ duration: 0.6 }}
         >
           <div className="flex items-center gap-4">
-            <span className="font-serif italic text-accent text-lg leading-none">04</span>
+            <span className="font-serif italic text-accent text-lg leading-none">{services.number}</span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
             <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">
-              Our Services
+              {services.eyebrow}
             </span>
           </div>
           <h2 className="mt-4 font-serif font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-            Full Support from Sourcing to Shipping
+            {services.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground leading-relaxed">
-            We handle every step of your export journey so you can focus on
-            growing your business.
+            {services.subtitle}
           </p>
         </motion.div>
 
         <div className="mt-14 grid md:grid-cols-3 gap-6 lg:gap-8">
-          {SERVICES.map((s, i) => {
-            const Icon = ICONS[i];
+          {services.items.map((s, i) => {
+            const Icon = ICONS[i] ?? BadgeCheck;
             return (
               <motion.article
-                key={s.title}
+                key={s.title + i}
                 initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}

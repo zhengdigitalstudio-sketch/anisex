@@ -271,3 +271,252 @@ export const STATS = [
   { value: "2022", label: "Year Established" },
   { value: "100%", label: "Commitment" },
 ];
+
+// ---------------------------------------------------------------------------
+// Editable site content model (WordPress-Customizer-like).
+//
+// The constants above remain the hardcoded DEFAULTS. DEFAULT_SITE_CONTENT
+// gathers them (plus the inline headings that used to live inside each
+// section component) into one structured object the CMS can edit. The site
+// reads the stored JSON from the DB and deep-merges it over these defaults,
+// so the site renders identically to today even when the DB row is empty,
+// and any field the CMS has not touched always falls back to its default.
+// ---------------------------------------------------------------------------
+
+export type StatItem = { value: string; label: string };
+export type SlideItem = { src: string; alt: string };
+export type CategoryItem = {
+  slug: string;
+  label: string;
+  description: string;
+  image: string;
+};
+export type CtaItem = { label: string; href: string };
+
+export type SiteContent = {
+  brand: {
+    name: string;
+    shortName: string;
+    tagline: string;
+    logo: string;
+    phone: string;
+    email: string;
+    officeHours: string;
+    address: { building: string; street: string };
+  };
+  navbar: { items: NavItem[] };
+  hero: {
+    eyebrow: string;
+    title: string;
+    highlight: string;
+    text: string;
+    primaryCta: CtaItem;
+    secondaryCta: CtaItem;
+    badges: string[];
+    slides: SlideItem[];
+    stats: StatItem[];
+  };
+  about: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    text: string;
+    highlights: string[];
+    primaryCta: CtaItem;
+    secondaryCta: CtaItem;
+    badge: { year: string; label: string };
+    images: { main: string; secondary: string };
+    vision: string;
+    mission: string[];
+  };
+  marquee: { extraTags: string[] };
+  products: { number: string; eyebrow: string; title: string; subtitle: string };
+  process: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    steps: ProcessStep[];
+  };
+  services: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: Service[];
+  };
+  whyUs: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    image: string;
+    badge: { title: string; caption: string };
+    items: WhyChoose[];
+  };
+  gallery: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: GalleryItem[];
+  };
+  team: {
+    number: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    members: TeamMember[];
+  };
+  contact: { number: string; eyebrow: string; title: string; subtitle: string };
+  footer: {
+    description: string;
+    bottomTagline: string;
+    columns: { title: string }[];
+  };
+  categories: CategoryItem[];
+};
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  brand: {
+    name: COMPANY.name,
+    shortName: COMPANY.shortName,
+    tagline: COMPANY.tagline,
+    logo: "/images/LOGOOOOOOOOOOOOOO-1.png",
+    phone: COMPANY.phone,
+    email: COMPANY.email,
+    officeHours: COMPANY.officeHours,
+    address: { building: COMPANY.address.building, street: COMPANY.address.street },
+  },
+  navbar: { items: [...NAV_ITEMS] },
+  hero: {
+    eyebrow: "Trusted Indonesian Export Partner",
+    title: "We take your business to",
+    highlight: "next level",
+    text: HERO_TEXT,
+    primaryCta: { label: "Explore Products", href: "#products" },
+    secondaryCta: { label: "Start Exporting", href: "#contact" },
+    badges: ["Certified & Trusted", "100% Natural Products", "Worldwide Shipping"],
+    slides: [...HERO_SLIDES],
+    stats: [...STATS],
+  },
+  about: {
+    number: "01",
+    eyebrow: "About Us",
+    title: "Bringing the Richness of Indonesia to the World Market",
+    text: ABOUT_TEXT,
+    highlights: [
+      "Sourced directly from trusted local farmers",
+      "International quality standards & certification",
+      "Competitive pricing with transparent process",
+      "Complete export documentation handled for you",
+    ],
+    primaryCta: { label: "Meet Our Team", href: "#team" },
+    secondaryCta: { label: "See Our Gallery", href: "#gallery" },
+    badge: { year: "2022", label: "Year Established" },
+    images: { main: ABOUT_IMAGES.main, secondary: ABOUT_IMAGES.secondary },
+    vision: VISION,
+    mission: [...MISSION],
+  },
+  marquee: { extraTags: ["Worldwide Shipping", "Est. 2022"] },
+  products: {
+    number: "02",
+    eyebrow: "Our Products",
+    title: "Premium Indonesian Commodity Products",
+    subtitle:
+      "Six categories of export-ready products, prepared carefully to meet the needs of importers from all over the world.",
+  },
+  process: {
+    number: "03",
+    eyebrow: "How We Work",
+    title: "What services we provide to our customers business",
+    steps: [...PROCESS_STEPS],
+  },
+  services: {
+    number: "04",
+    eyebrow: "Our Services",
+    title: "Full Support from Sourcing to Shipping",
+    subtitle:
+      "We handle every step of your export journey so you can focus on growing your business.",
+    items: [...SERVICES],
+  },
+  whyUs: {
+    number: "05",
+    eyebrow: "Why Us",
+    title: "Your Reliable Partner for Exporting from Indonesia",
+    subtitle:
+      "We are committed to giving our best service in every shipment — a dedicated young team with deep experience in international trade of Indonesian natural products.",
+    image: WHY_US_IMAGE,
+    badge: {
+      title: "Trusted by Global Partners",
+      caption:
+        "The trust of our partners is our achievement — transparent process from sourcing to shipping.",
+    },
+    items: [...WHY_CHOOSE],
+  },
+  gallery: {
+    number: "06",
+    eyebrow: "Gallery",
+    title: "Moments from Our Export Journey",
+    subtitle:
+      "From meetings, factories and warehouses to the ports — real photos of our daily operations.",
+    items: [...GALLERY_ITEMS],
+  },
+  team: {
+    number: "07",
+    eyebrow: "Team",
+    title: "People Behind Every Successful Shipment",
+    subtitle:
+      "A dedicated team with deep experience in export operations, product quality and customer relations.",
+    members: [...TEAM_MEMBERS],
+  },
+  contact: {
+    number: "09",
+    eyebrow: "Contact",
+    title: "Let's Discuss Your Export Needs",
+    subtitle:
+      "Send us your inquiry and our export team will respond with product details, pricing and shipping options.",
+  },
+  footer: {
+    description:
+      "Exporting the finest Indonesian natural products to importers all over the world, from agriculture, plantations, animal husbandry and fisheries.",
+    bottomTagline: "Export Indonesia — Quality Products from Tropical Country",
+    columns: [{ title: "Quick Links" }, { title: "Products" }, { title: "Contact Us" }],
+  },
+  categories: [...PRODUCT_CATEGORIES] as CategoryItem[],
+};
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Recursively merge `override` over `base`. Arrays are replaced wholesale
+ * (so the CMS controls list contents); objects are merged field-by-field so
+ * new default fields added in future versions still appear for old stored
+ * content; primitives are replaced when present.
+ */
+function deepMerge<T>(base: T, override: unknown): T {
+  if (override === undefined || override === null) return base;
+  if (Array.isArray(base)) {
+    return (Array.isArray(override) ? override : base) as T;
+  }
+  if (isPlainObject(base)) {
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    if (isPlainObject(override)) {
+      for (const k of Object.keys(override)) {
+        if (k in out) {
+          out[k] = deepMerge(out[k], (override as Record<string, unknown>)[k]);
+        } else {
+          out[k] = (override as Record<string, unknown>)[k];
+        }
+      }
+    }
+    return out as T;
+  }
+  return override as T;
+}
+
+/** Merge stored CMS overrides over the hardcoded defaults. */
+export function mergeSiteContent(overrides: unknown): SiteContent {
+  return deepMerge(DEFAULT_SITE_CONTENT, overrides);
+}

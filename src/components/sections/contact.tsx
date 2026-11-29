@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { COMPANY } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { MapPin, Phone, Mail, Clock, Send, Loader2 } from "lucide-react";
 
 const contactSchema = z.object({
@@ -35,20 +35,21 @@ const contactSchema = z.object({
 
 type ContactForm = z.infer<typeof contactSchema>;
 
-const INFO = [
-  {
-    icon: MapPin,
-    title: "Address",
-    lines: [COMPANY.address.building, COMPANY.address.street],
-  },
-  { icon: Phone, title: "Phone", lines: [COMPANY.phone] },
-  { icon: Mail, title: "Email", lines: [COMPANY.email] },
-  { icon: Clock, title: "Office Hours", lines: [COMPANY.officeHours, "Monday - Saturday"] },
-];
-
 export function Contact() {
+  const { contact, brand } = useSiteContent();
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
+
+  const INFO = [
+    {
+      icon: MapPin,
+      title: "Address",
+      lines: [brand.address.building, brand.address.street],
+    },
+    { icon: Phone, title: "Phone", lines: [brand.phone] },
+    { icon: Mail, title: "Email", lines: [brand.email] },
+    { icon: Clock, title: "Office Hours", lines: [brand.officeHours, "Monday - Saturday"] },
+  ];
 
   const form = useForm<ContactForm>({
     resolver: zodResolver(contactSchema),
@@ -98,16 +99,15 @@ export function Contact() {
           transition={{ duration: 0.6 }}
         >
           <div className="flex items-center gap-4">
-            <span className="font-serif italic text-accent text-lg leading-none">09</span>
+            <span className="font-serif italic text-accent text-lg leading-none">{contact.number}</span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
-            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">Contact</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">{contact.eyebrow}</span>
           </div>
           <h2 className="mt-4 font-serif font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-            Let&apos;s Discuss Your Export Needs
+            {contact.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            Send us your inquiry and our export team will respond with product
-            details, pricing and shipping options.
+            {contact.subtitle}
           </p>
         </motion.div>
 
@@ -244,7 +244,7 @@ export function Contact() {
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="h-4 w-4 mr-2" />
                       Sending...
                     </>
                   ) : (

@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { PROCESS_STEPS } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { ClipboardList, Truck, Anchor } from "lucide-react";
 
 const ICONS = [ClipboardList, Truck, Anchor];
 
 export function Process() {
+  const { process } = useSiteContent();
+
   return (
     <section className="py-20 sm:py-28 bg-primary relative overflow-hidden">
       <div
@@ -27,23 +29,23 @@ export function Process() {
           className="max-w-2xl"
         >
           <div className="flex items-center gap-4">
-            <span className="font-serif italic text-accent text-lg leading-none">03</span>
+            <span className="font-serif italic text-accent text-lg leading-none">{process.number}</span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
             <span className="text-xs uppercase tracking-[0.25em] text-primary-foreground/70 font-medium">
-              How We Work
+              {process.eyebrow}
             </span>
           </div>
           <h2 className="mt-4 font-serif font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight text-primary-foreground">
-            What services we provide to our customers business
+            {process.title}
           </h2>
         </motion.div>
 
         <div className="mt-14 grid md:grid-cols-3 gap-6 lg:gap-8">
-          {PROCESS_STEPS.map((step, i) => {
-            const Icon = ICONS[i];
+          {process.steps.map((step, i) => {
+            const Icon = ICONS[i] ?? ClipboardList;
             return (
               <motion.div
-                key={step.step}
+                key={step.step + i}
                 initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PRODUCT_CATEGORIES } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { PackageSearch, ArrowRight } from "lucide-react";
 
 type Product = {
@@ -16,6 +16,7 @@ type Product = {
 };
 
 export function Products() {
+  const { products: meta, categories } = useSiteContent();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +40,8 @@ export function Products() {
   const byCategory = (slug: string) =>
     (products ?? []).filter((p) => p.category === slug);
 
+  const firstSlug = categories[0]?.slug ?? "all";
+
   return (
     <section id="products" className="py-20 sm:py-28 bg-secondary/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -50,19 +53,18 @@ export function Products() {
         >
           <div className="flex items-center gap-4">
             <span className="font-serif italic text-accent text-lg leading-none">
-              02
+              {meta.number}
             </span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
             <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">
-              Our Products
+              {meta.eyebrow}
             </span>
           </div>
           <h2 className="mt-4 max-w-2xl font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-            Premium Indonesian Commodity Products
+            {meta.title}
           </h2>
           <p className="mt-4 max-w-xl text-muted-foreground text-sm sm:text-base leading-relaxed">
-            Six categories of export-ready products, prepared carefully to meet
-            the needs of importers from all over the world.
+            {meta.subtitle}
           </p>
         </motion.div>
 
@@ -84,9 +86,9 @@ export function Products() {
         )}
 
         {products && (
-          <Tabs defaultValue={PRODUCT_CATEGORIES[0].slug} className="mt-12">
+          <Tabs defaultValue={firstSlug} className="mt-12">
             <TabsList className="flex flex-wrap justify-start gap-0 h-auto w-full rounded-none bg-transparent p-0 border-b border-border">
-              {PRODUCT_CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <TabsTrigger
                   key={c.slug}
                   value={c.slug}
@@ -97,7 +99,7 @@ export function Products() {
               ))}
             </TabsList>
 
-            {PRODUCT_CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const items = byCategory(cat.slug);
               return (
                 <TabsContent key={cat.slug} value={cat.slug} className="mt-8">

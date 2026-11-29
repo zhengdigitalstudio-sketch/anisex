@@ -4,9 +4,11 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { GALLERY_ITEMS } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 
 export function Gallery() {
+  const { gallery } = useSiteContent();
+
   return (
     <section id="gallery" className="py-20 sm:py-28 bg-secondary/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -17,16 +19,15 @@ export function Gallery() {
           transition={{ duration: 0.6 }}
         >
           <div className="flex items-center gap-4">
-            <span className="font-serif italic text-accent text-lg leading-none">06</span>
+            <span className="font-serif italic text-accent text-lg leading-none">{gallery.number}</span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
-            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">Gallery</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">{gallery.eyebrow}</span>
           </div>
           <h2 className="mt-4 font-serif font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-            Moments from Our Export Journey
+            {gallery.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            From meetings, factories and warehouses to the ports — real photos
-            of our daily operations.
+            {gallery.subtitle}
           </p>
         </motion.div>
 
@@ -37,8 +38,8 @@ export function Gallery() {
           transition={{ duration: 0.8 }}
           className="mt-12 grid grid-cols-2 md:grid-cols-4 auto-rows-[150px] sm:auto-rows-[180px] gap-3 sm:gap-4"
         >
-          {GALLERY_ITEMS.map((g) => (
-            <Dialog key={g.src + g.caption}>
+          {gallery.items.map((g, i) => (
+            <Dialog key={g.src + i}>
               <DialogTrigger asChild>
                 <button
                   className={`group relative overflow-hidden border border-border focus-visible:outline-2 focus-visible:outline-primary ${g.span ?? ""}`}

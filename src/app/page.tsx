@@ -13,27 +13,39 @@ import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
 import { ProductCMS } from "@/components/admin/product-cms";
 import { BlogCMS } from "@/components/admin/blog-cms";
+import { SiteContentCMS } from "@/components/admin/site-content-cms";
+import { SiteContentProvider } from "@/components/site-content-provider";
+import { loadSiteContent } from "@/lib/load-site-content";
 
-export default function Home() {
+// Reads the CMS-managed content from Turso so the first paint already reflects
+// any edits (no flash of default content). Dynamic so edits show immediately.
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const content = await loadSiteContent();
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Hero />
-        <Marquee />
-        <About />
-        <Products />
-        <Process />
-        <Services />
-        <WhyUs />
-        <Gallery />
-        <Team />
-        <Blog />
-        <Contact />
-      </main>
-      <Footer />
-      <ProductCMS />
-      <BlogCMS />
-    </div>
+    <SiteContentProvider initialContent={content}>
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1">
+          <Hero />
+          <Marquee />
+          <About />
+          <Products />
+          <Process />
+          <Services />
+          <WhyUs />
+          <Gallery />
+          <Team />
+          <Blog />
+          <Contact />
+        </main>
+        <Footer />
+        <ProductCMS />
+        <BlogCMS />
+        <SiteContentCMS />
+      </div>
+    </SiteContentProvider>
   );
 }

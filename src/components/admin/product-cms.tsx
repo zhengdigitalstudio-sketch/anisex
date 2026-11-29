@@ -34,7 +34,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { PRODUCT_CATEGORIES } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import {
   Settings2,
   Search,
@@ -57,9 +57,6 @@ type Product = {
 };
 
 const AUTH_KEY = "anis-cms-authed";
-const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(
-  PRODUCT_CATEGORIES.map((c) => [c.slug, c.label])
-);
 
 /** Notify the homepage products section that data changed. */
 function notifyProductsChanged() {
@@ -143,6 +140,10 @@ function compressImage(file: File): Promise<File> {
 
 export function ProductCMS() {
   const { toast } = useToast();
+  const { categories } = useSiteContent();
+  const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(
+    categories.map((c) => [c.slug, c.label])
+  );
 
   // Panel visibility
   const [panelOpen, setPanelOpen] = useState(false);
@@ -464,7 +465,7 @@ export function ProductCMS() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Semua kategori</SelectItem>
-                {PRODUCT_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <SelectItem key={c.slug} value={c.slug}>
                     {c.label}
                   </SelectItem>
@@ -591,7 +592,7 @@ export function ProductCMS() {
                   <SelectValue placeholder="Pilih kategori" />
                 </SelectTrigger>
                 <SelectContent>
-                  {PRODUCT_CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <SelectItem key={c.slug} value={c.slug}>
                       {c.label}
                     </SelectItem>

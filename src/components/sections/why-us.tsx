@@ -3,9 +3,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { WHY_CHOOSE, WHY_US_IMAGE } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 
 export function WhyUs() {
+  const { whyUs } = useSiteContent();
   const [animate, setAnimate] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -38,8 +39,8 @@ export function WhyUs() {
             transition={{ duration: 0.7 }}
             className="order-2 lg:order-1 divide-y divide-border border-y border-border"
           >
-            {WHY_CHOOSE.map((w, i) => (
-              <div key={w.title} className="py-6">
+            {whyUs.items.map((w, i) => (
+              <div key={w.title + i} className="py-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-serif text-lg font-medium leading-[1.08] tracking-tight">
                     {w.title}
@@ -73,24 +74,22 @@ export function WhyUs() {
           >
             <div className="flex items-center gap-4">
               <span className="font-serif italic text-accent text-lg leading-none">
-                05
+                {whyUs.number}
               </span>
               <span className="h-px w-10 bg-accent" aria-hidden="true" />
               <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">
-                Why Us
+                {whyUs.eyebrow}
               </span>
             </div>
             <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-              Your Reliable Partner for Exporting from Indonesia
+              {whyUs.title}
             </h2>
             <p className="mt-5 max-w-xl text-muted-foreground text-sm sm:text-base leading-relaxed">
-              We are committed to giving our best service in every shipment —
-              a dedicated young team with deep experience in international
-              trade of Indonesian natural products.
+              {whyUs.subtitle}
             </p>
             <div className="mt-7 relative rounded-md overflow-hidden border border-border aspect-[4/3]">
               <Image
-                src={WHY_US_IMAGE}
+                src={whyUs.image}
                 alt="Partnership handshake with our client"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -98,9 +97,9 @@ export function WhyUs() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 border-t border-border bg-background/90 backdrop-blur px-5 py-4">
-                <p className="text-sm font-medium">Trusted by Global Partners</p>
+                <p className="text-sm font-medium">{whyUs.badge.title}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  The trust of our partners is our achievement — transparent process from sourcing to shipping.
+                  {whyUs.badge.caption}
                 </p>
               </div>
             </div>

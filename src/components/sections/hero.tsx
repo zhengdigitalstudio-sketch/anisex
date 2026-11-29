@@ -4,21 +4,22 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { STATS, HERO_TEXT, COMPANY, HERO_SLIDES } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 import { ChevronDown, Leaf, Ship, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
+  const { hero, brand } = useSiteContent();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const t = setInterval(() => {
-      setIndex((i) => (i + 1) % HERO_SLIDES.length);
+      setIndex((i) => (i + 1) % hero.slides.length);
     }, 6000);
     return () => clearInterval(t);
-  }, []);
+  }, [hero.slides.length]);
 
-  const slide = HERO_SLIDES[index];
+  const slide = hero.slides[index];
 
   return (
     <section id="home" className="relative min-h-[100svh] flex items-center overflow-hidden">
@@ -54,7 +55,7 @@ export function Hero() {
             className="flex items-center gap-4"
           >
             <span className="h-px w-12 bg-accent" aria-hidden="true" />
-            <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-white/80 font-medium">Trusted Indonesian Export Partner</span>
+            <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-white/80 font-medium">{hero.eyebrow}</span>
           </motion.div>
 
           <motion.h1
@@ -63,8 +64,8 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="mt-6 font-serif text-5xl sm:text-6xl lg:text-7xl font-medium text-white leading-[1.05] tracking-tight"
           >
-            We take your business to{" "}
-            <em className="italic text-accent">next level</em>
+            {hero.title}{" "}
+            <em className="italic text-accent">{hero.highlight}</em>
           </motion.h1>
 
           <motion.p
@@ -73,7 +74,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="mt-6 max-w-xl text-white/75 text-sm sm:text-base leading-relaxed line-clamp-6"
           >
-            {HERO_TEXT}
+            {hero.text}
           </motion.p>
 
           <motion.div
@@ -82,19 +83,19 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.45 }}
             className="mt-8 flex flex-wrap gap-3"
           >
-            <a href="#products">
+            <a href={hero.primaryCta.href}>
               <Button size="lg" className="px-8 uppercase tracking-[0.15em] text-xs sm:text-sm font-semibold bg-accent text-accent-foreground hover:bg-accent/90">
-                Explore Products
+                {hero.primaryCta.label}
               </Button>
             </a>
-            <a href="#contact">
+            <a href={hero.secondaryCta.href}>
               <Button
                 size="lg"
                 variant="outline"
                 className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white uppercase tracking-[0.15em] text-xs sm:text-sm font-semibold px-8"
               >
                 <Ship className="h-4 w-4 mr-2" />
-                Start Exporting
+                {hero.secondaryCta.label}
               </Button>
             </a>
           </motion.div>
@@ -105,15 +106,14 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.7 }}
             className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-[0.2em] text-white/60"
           >
-            <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-accent" /> Certified & Trusted
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Leaf className="h-3.5 w-3.5 text-accent" /> 100% Natural Products
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Ship className="h-3.5 w-3.5 text-accent" /> Worldwide Shipping
-            </span>
+            {hero.badges.map((badge, i) => {
+              const Icon = [ShieldCheck, Leaf, Ship][i] ?? ShieldCheck;
+              return (
+                <span key={badge} className="inline-flex items-center gap-2">
+                  <Icon className="h-3.5 w-3.5 text-accent" /> {badge}
+                </span>
+              );
+            })}
           </motion.div>
         </div>
 
@@ -124,7 +124,7 @@ export function Hero() {
           transition={{ duration: 0.8, delay: 0.85 }}
           className="mt-14 max-w-3xl grid grid-cols-2 sm:grid-cols-4 border-t border-white/25"
         >
-          {STATS.map((s) => (
+          {hero.stats.map((s) => (
             <div
               key={s.label}
               className="px-4 py-4 sm:py-5 border-b sm:border-b-0 border-white/15 sm:not-last:border-r sm:not-last:border-r-white/15"
@@ -138,9 +138,9 @@ export function Hero() {
 
         {/* Slide dots */}
         <div className="mt-8 flex items-center gap-2" role="tablist" aria-label="Hero slides">
-          {HERO_SLIDES.map((s, i) => (
+          {hero.slides.map((s, i) => (
             <button
-              key={s.src}
+              key={s.src + i}
               role="tab"
               aria-selected={i === index}
               aria-label={`Show slide ${i + 1}`}
@@ -161,7 +161,7 @@ export function Hero() {
       >
         <ChevronDown className="h-7 w-7" />
       </a>
-      <span className="sr-only">{COMPANY.tagline}</span>
+      <span className="sr-only">{brand.tagline}</span>
     </section>
   );
 }

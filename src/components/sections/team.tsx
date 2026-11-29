@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { TEAM_MEMBERS } from "@/lib/site-data";
+import { useSiteContent } from "@/components/site-content-provider";
 
 export function Team() {
+  const { team } = useSiteContent();
+
   return (
     <section id="team" className="py-20 sm:py-28 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,23 +17,22 @@ export function Team() {
           transition={{ duration: 0.6 }}
         >
           <div className="flex items-center gap-4">
-            <span className="font-serif italic text-accent text-lg leading-none">07</span>
+            <span className="font-serif italic text-accent text-lg leading-none">{team.number}</span>
             <span className="h-px w-10 bg-accent" aria-hidden="true" />
-            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">Team</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-medium">{team.eyebrow}</span>
           </div>
           <h2 className="mt-4 font-serif font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-tight">
-            People Behind Every Successful Shipment
+            {team.title}
           </h2>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            A dedicated team with deep experience in export operations,
-            product quality and customer relations.
+            {team.subtitle}
           </p>
         </motion.div>
 
         <div className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-          {TEAM_MEMBERS.map((m, i) => (
+          {team.members.map((m, i) => (
             <motion.div
-              key={m.name}
+              key={m.name + i}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
