@@ -257,6 +257,13 @@ export const PRODUCT_CATEGORIES = [
     image: "/images/WhatsApp-Image-2022-07-30-at-16.05.24-150x150.jpeg",
   },
   {
+    slug: "batubara",
+    label: "Batubara (Coal)",
+    description:
+      "Indonesian thermal coal and anthracite for industrial energy and export — high calorific value, screened and ready to ship.",
+    image: "/images/batubara.png",
+  },
+  {
     slug: "other-product",
     label: "Other Product",
     description:
@@ -266,7 +273,7 @@ export const PRODUCT_CATEGORIES = [
 ] as const;
 
 export const STATS = [
-  { value: "6", label: "Product Categories" },
+  { value: "7", label: "Product Categories" },
   { value: "85+", label: "Product Variants" },
   { value: "2022", label: "Year Established" },
   { value: "100%", label: "Commitment" },
@@ -423,7 +430,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     eyebrow: "Our Products",
     title: "Premium Indonesian Commodity Products",
     subtitle:
-      "Six categories of export-ready products, prepared carefully to meet the needs of importers from all over the world.",
+      "Seven categories of export-ready products, prepared carefully to meet the needs of importers from all over the world.",
   },
   process: {
     number: "03",

@@ -55,10 +55,8 @@ import {
   Plus,
   Pencil,
   Trash2,
-  X,
   Search,
   ExternalLink,
-  Lock,
   ImagePlus,
   Loader2,
   RefreshCw,
@@ -74,15 +72,13 @@ type Post = {
   publishedAt: string;
 };
 
-// Same auth flag as ProductCMS, so logging in once unlocks both panels.
-const AUTH_KEY = "anis-cms-authed";
-
 const BLOG_CATEGORY_SUGGESTIONS = [
   "Coconut Products",
   "Spices",
   "Fruits",
   "Charcoal Briquettes",
   "Oil",
+  "Batubara",
   "Artikel",
   "Company News",
 ];
@@ -120,7 +116,6 @@ const MAX_DIMENSION = 1600;
 /**
  * Resize + recompress large images in the browser before uploading.
  * Keeps DB rows small and below Vercel's 4.5MB serverless response limit.
- * Mirrors the helper used by ProductCMS so behavior stays consistent.
  */
 function compressImage(file: File): Promise<File> {
   return new Promise((resolve) => {
@@ -182,15 +177,13 @@ function compressImage(file: File): Promise<File> {
   });
 }
 
-export function BlogCMS() {
+/**
+ * Blog/articles management panel. Renders inline (no floating button, no
+ * passcode gate, no modal shell) for embedding in the /admin dashboard. Auth
+ * is handled once by the /admin page; this panel loads posts on mount.
+ */
+export function BlogCMSPanel() {
   const { toast } = useToast();
-
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [authed, setAuthed] = useState(false);
-  const [passcode, setPasscode] = useState("");
-  const [gateError, setGateError] = useState<string | null>(null);
-  const [gateLoading, setGateLoading] = useState(false);
 
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [listLoading, setListLoading] = useState(false);
@@ -215,10 +208,6 @@ export function BlogCMS() {
   const [deleting, setDeleting] = useState<Post | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
-  useEffect(() => {
-    setAuthed(localStorage.getItem(AUTH_KEY) === "1");
-  }, []);
-
   const fetchPosts = useCallback(async () => {
     setListLoading(true);
     try {
@@ -238,39 +227,9 @@ export function BlogCMS() {
     }
   }, [toast]);
 
-  const openPanel = () => {
-    if (authed) {
-      setPanelOpen(true);
-      fetchPosts();
-    } else {
-      setGateOpen(true);
-    }
-  };
-
-  const handleGateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setGateLoading(true);
-    setGateError(null);
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Passcode salah.");
-      localStorage.setItem(AUTH_KEY, "1");
-      setAuthed(true);
-      setGateOpen(false);
-      setPasscode("");
-      setPanelOpen(true);
-      fetchPosts();
-    } catch (err) {
-      setGateError(err instanceof Error ? err.message : "Passcode salah.");
-    } finally {
-      setGateLoading(false);
-    }
-  };
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   const resetForm = () => {
     setFormTitle("");
@@ -412,229 +371,158 @@ export function BlogCMS() {
   );
 
   return (
-    <>
-      {/* Floating admin button (stacked above the product CMS button) */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.15, duration: 0.4 }}
-        className="fixed bottom-24 right-5 z-40"
-      >
-        <Button
-          onClick={openPanel}
-          size="lg"
-          className="rounded-full shadow-lg gap-2 pl-4 pr-5 h-12 bg-primary hover:bg-primary/90"
-          aria-label="Buka CMS Kelola Artikel"
-        >
-          <Newspaper className="h-5 w-5" />
-          <span className="hidden sm:inline font-medium">Kelola Artikel</span>
+    <div className="rounded-lg border bg-card overflow-hidden">
+      {/* Header */}
+      <div className="px-6 py-5 border-b bg-secondary/50">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Newspaper className="h-5 w-5 text-primary" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-medium">Kelola Artikel</h2>
+              <p className="text-sm leading-snug text-muted-foreground">
+                Tulis, ubah, atau hapus artikel yang tampil di blog website.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={fetchPosts}
+            disabled={listLoading}
+            aria-label="Muat ulang daftar artikel"
+          >
+            <RefreshCw className={`h-4 w-4 ${listLoading ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3 px-6 py-4 border-b">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari judul artikel..."
+            className="pl-9"
+            aria-label="Cari artikel"
+          />
+        </div>
+        <Button onClick={openCreate} className="gap-2">
+          <Plus className="h-4 w-4" />
+          Tulis Artikel
         </Button>
-      </motion.div>
+      </div>
 
-      {/* Passcode gate */}
-      <Dialog open={gateOpen} onOpenChange={setGateOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Lock className="h-6 w-6 text-primary" />
+      {/* Article list */}
+      <div className="max-h-[60vh] overflow-y-auto scrollbar-thin">
+        <div className="px-6 py-4">
+          {listLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-20 w-full rounded-xl" />
+              ))}
             </div>
-            <DialogTitle className="text-center mt-2">Masuk CMS Artikel</DialogTitle>
-            <DialogDescription className="text-center">
-              Masukkan passcode untuk mengelola artikel blog.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleGateSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="blog-passcode">Passcode</Label>
-              <Input
-                id="blog-passcode"
-                type="password"
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Masukkan passcode"
-                autoFocus
-              />
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 px-4 text-center text-muted-foreground">
+              <Newspaper className="h-10 w-10 mb-3 opacity-50" />
+              <p className="text-sm font-medium">Belum ada artikel.</p>
+              <p className="text-xs mt-1">
+                Klik &ldquo;Tulis Artikel&rdquo; untuk membuat postingan pertama.
+              </p>
             </div>
-            {gateError && <p className="text-sm text-destructive">{gateError}</p>}
-            <Button type="submit" className="w-full" disabled={gateLoading}>
-              {gateLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Masuk
-            </Button>
-            <p className="text-xs text-center text-muted-foreground">
-              Passcode demo: <code className="font-mono font-semibold">admin123</code>
-            </p>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Main CMS panel */}
-      <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
-        <DialogContent
-          className="sm:max-w-3xl lg:max-w-5xl p-0 gap-0 overflow-hidden"
-          showCloseButton={false}
-        >
-          <DialogHeader className="px-6 py-5 border-b bg-secondary/50">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                  <Newspaper className="h-5 w-5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <DialogTitle className="text-lg">Kelola Artikel</DialogTitle>
-                  <DialogDescription className="text-sm leading-snug">
-                    Tulis, ubah, atau hapus artikel yang tampil di blog website.
-                  </DialogDescription>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={fetchPosts}
-                  disabled={listLoading}
-                  aria-label="Muat ulang daftar artikel"
-                >
-                  <RefreshCw className={`h-4 w-4 ${listLoading ? "animate-spin" : ""}`} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setPanelOpen(false)}
-                  aria-label="Tutup panel"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {/* Toolbar */}
-          <div className="flex flex-col sm:flex-row gap-3 px-6 py-4 border-b">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari judul artikel..."
-                className="pl-9"
-                aria-label="Cari artikel"
-              />
-            </div>
-            <Button onClick={openCreate} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Tulis Artikel
-            </Button>
-          </div>
-
-          {/* Article list */}
-          <div className="max-h-[55vh] overflow-y-auto scrollbar-thin">
-            <div className="px-6 py-4">
-              {listLoading ? (
-                <div className="space-y-3">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-20 w-full rounded-xl" />
-                  ))}
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 px-4 text-center text-muted-foreground">
-                  <Newspaper className="h-10 w-10 mb-3 opacity-50" />
-                  <p className="text-sm font-medium">Belum ada artikel.</p>
-                  <p className="text-xs mt-1">
-                    Klik &ldquo;Tulis Artikel&rdquo; untuk membuat postingan pertama.
-                  </p>
-                </div>
-              ) : (
-                <ul className="space-y-2.5">
-                  <AnimatePresence initial={false}>
-                    {filtered.map((p) => (
-                      <motion.li
-                        key={p.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.97 }}
-                        transition={{ duration: 0.18 }}
-                        className="flex items-center gap-3 sm:gap-4 rounded-xl border bg-card p-3 hover:shadow-sm transition-shadow"
+          ) : (
+            <ul className="space-y-2.5">
+              <AnimatePresence initial={false}>
+                {filtered.map((p) => (
+                  <motion.li
+                    key={p.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex items-center gap-3 sm:gap-4 rounded-xl border bg-card p-3 hover:shadow-sm transition-shadow"
+                  >
+                    <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                      {p.image ? (
+                        <Image
+                          src={p.image}
+                          alt={p.title}
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-muted-foreground">
+                          <Newspaper className="h-5 w-5 opacity-50" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium leading-snug line-clamp-2">
+                        {p.title}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <Badge variant="secondary" className="text-[11px]">
+                          {p.category || "Artikel"}
+                        </Badge>
+                        <span className="text-[11px] text-muted-foreground">
+                          {formatDate(p.publishedAt)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() =>
+                          window.open(`/blog/${p.slug}`, "_blank", "noopener")
+                        }
+                        aria-label={`Lihat ${p.title}`}
                       >
-                        <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-lg border bg-muted">
-                          {p.image ? (
-                            <Image
-                              src={p.image}
-                              alt={p.title}
-                              fill
-                              sizes="64px"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-muted-foreground">
-                              <Newspaper className="h-5 w-5 opacity-50" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium leading-snug line-clamp-2">
-                            {p.title}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                            <Badge variant="secondary" className="text-[11px]">
-                              {p.category || "Artikel"}
-                            </Badge>
-                            <span className="text-[11px] text-muted-foreground">
-                              {formatDate(p.publishedAt)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-9 w-9"
-                            onClick={() =>
-                              window.open(`/blog/${p.slug}`, "_blank", "noopener")
-                            }
-                            aria-label={`Lihat ${p.title}`}
-                          >
-                            <ExternalLink className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9"
-                            onClick={() => openEdit(p)}
-                            aria-label={`Edit ${p.title}`}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                            onClick={() => setDeleting(p)}
-                            aria-label={`Hapus ${p.title}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-              )}
-            </div>
-          </div>
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => openEdit(p)}
+                        aria-label={`Edit ${p.title}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => setDeleting(p)}
+                        aria-label={`Hapus ${p.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+        </div>
+      </div>
 
-          {/* Footer */}
-          <div className="px-6 py-3 border-t bg-secondary/50 flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">
-              {posts ? `${posts.length} artikel total` : "Memuat..."}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Perubahan langsung tampil di blog.
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Footer */}
+      <div className="px-6 py-3 border-t bg-secondary/50 flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">
+          {posts ? `${posts.length} artikel total` : "Memuat..."}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Perubahan langsung tampil di blog.
+        </p>
+      </div>
 
-      {/* Create / Edit form */}
+      {/* Create / Edit form (modal sub-dialog) */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="sm:max-w-2xl lg:max-w-4xl p-0 gap-0 overflow-hidden max-h-[92vh]">
           <DialogHeader className="px-6 py-5 border-b bg-secondary/50">
@@ -655,7 +543,7 @@ export function BlogCMS() {
                   id="post-title"
                   value={formTitle}
                   onChange={(e) => onTitleChange(e.target.value)}
-                  placeholder="cth: Panduan Impir Brikeltempur Kelapa"
+                  placeholder="cth: Panduan Ekspor Briquette Arang Kelapa"
                   className="text-base"
                 />
               </div>
@@ -893,6 +781,6 @@ export function BlogCMS() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </div>
   );
 }

@@ -11,14 +11,12 @@ import { Team } from "@/components/sections/team";
 import { Blog } from "@/components/sections/blog";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
-import { ProductCMS } from "@/components/admin/product-cms";
-import { BlogCMS } from "@/components/admin/blog-cms";
-import { SiteContentCMS } from "@/components/admin/site-content-cms";
 import { SiteContentProvider } from "@/components/site-content-provider";
 import { loadSiteContent } from "@/lib/load-site-content";
 
 // Reads the CMS-managed content from Turso so the first paint already reflects
 // any edits (no flash of default content). Dynamic so edits show immediately.
+// The CMS itself lives at /admin (hidden, no floating buttons on the homepage).
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
@@ -42,9 +40,6 @@ export default async function Home() {
           <Contact />
         </main>
         <Footer />
-        <ProductCMS />
-        <BlogCMS />
-        <SiteContentCMS />
       </div>
     </SiteContentProvider>
   );

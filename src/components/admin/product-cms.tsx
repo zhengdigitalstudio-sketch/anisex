@@ -41,9 +41,7 @@ import {
   Plus,
   Pencil,
   Trash2,
-  X,
   PackageSearch,
-  Lock,
   ImagePlus,
   Loader2,
   RefreshCw,
@@ -55,8 +53,6 @@ type Product = {
   category: string;
   image: string;
 };
-
-const AUTH_KEY = "anis-cms-authed";
 
 /** Notify the homepage products section that data changed. */
 function notifyProductsChanged() {
@@ -138,20 +134,18 @@ function compressImage(file: File): Promise<File> {
   });
 }
 
-export function ProductCMS() {
+/**
+ * Products management panel. Renders inline (no floating button, no passcode
+ * gate, no modal shell) so it can be embedded in the /admin dashboard. Auth
+ * is handled once by the /admin page; this panel assumes the admin is logged
+ * in and loads products on mount.
+ */
+export function ProductCMSPanel() {
   const { toast } = useToast();
   const { categories } = useSiteContent();
   const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(
     categories.map((c) => [c.slug, c.label])
   );
-
-  // Panel visibility
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [authed, setAuthed] = useState(false);
-  const [passcode, setPasscode] = useState("");
-  const [gateError, setGateError] = useState<string | null>(null);
-  const [gateLoading, setGateLoading] = useState(false);
 
   // Data
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -174,10 +168,6 @@ export function ProductCMS() {
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
-  useEffect(() => {
-    setAuthed(localStorage.getItem(AUTH_KEY) === "1");
-  }, []);
-
   const fetchProducts = useCallback(async () => {
     setListLoading(true);
     try {
@@ -197,44 +187,14 @@ export function ProductCMS() {
     }
   }, [toast]);
 
-  const openPanel = () => {
-    if (authed) {
-      setPanelOpen(true);
-      fetchProducts();
-    } else {
-      setGateOpen(true);
-    }
-  };
-
-  const handleGateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setGateLoading(true);
-    setGateError(null);
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Passcode salah.");
-      localStorage.setItem(AUTH_KEY, "1");
-      setAuthed(true);
-      setGateOpen(false);
-      setPasscode("");
-      setPanelOpen(true);
-      fetchProducts();
-    } catch (err) {
-      setGateError(err instanceof Error ? err.message : "Passcode salah.");
-    } finally {
-      setGateLoading(false);
-    }
-  };
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const openCreate = () => {
     setEditing(null);
     setFormName("");
-    setFormCategory("");
+    setFormCategory(categories[0]?.slug ?? "");
     setFormImage("");
     setFormError(null);
     setFormOpen(true);
@@ -348,223 +308,149 @@ export function ProductCMS() {
   });
 
   return (
-    <>
-      {/* Floating admin button */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, duration: 0.4 }}
-        className="fixed bottom-5 right-5 z-40"
-      >
-        <Button
-          onClick={openPanel}
-          size="lg"
-          className="rounded-full shadow-lg gap-2 pl-4 pr-5 h-12 bg-primary hover:bg-primary/90"
-          aria-label="Buka CMS Kelola Produk"
-        >
-          <Settings2 className="h-5 w-5" />
-          <span className="hidden sm:inline font-medium">Kelola Produk</span>
+    <div className="rounded-lg border bg-card overflow-hidden">
+      {/* Header */}
+      <div className="px-6 py-5 border-b bg-secondary/50">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Settings2 className="h-5 w-5 text-primary" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-medium">Kelola Produk</h2>
+              <p className="text-sm leading-snug text-muted-foreground">
+                Tambah, ubah, atau hapus produk yang tampil di website.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={fetchProducts}
+            disabled={listLoading}
+            aria-label="Muat ulang daftar produk"
+          >
+            <RefreshCw className={`h-4 w-4 ${listLoading ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3 px-6 py-4 border-b">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama produk..."
+            className="pl-9"
+            aria-label="Cari produk"
+          />
+        </div>
+        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+          <SelectTrigger className="w-full sm:w-56" aria-label="Filter kategori">
+            <SelectValue placeholder="Semua kategori" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua kategori</SelectItem>
+            {categories.map((c) => (
+              <SelectItem key={c.slug} value={c.slug}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button onClick={openCreate} className="gap-2">
+          <Plus className="h-4 w-4" />
+          Tambah Produk
         </Button>
-      </motion.div>
+      </div>
 
-      {/* Passcode gate */}
-      <Dialog open={gateOpen} onOpenChange={setGateOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Lock className="h-6 w-6 text-primary" />
+      {/* Product list */}
+      <div className="max-h-[60vh] overflow-y-auto scrollbar-thin">
+        <div className="px-6 py-4">
+          {listLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-16 w-full rounded-xl" />
+              ))}
             </div>
-            <DialogTitle className="text-center mt-2">Masuk CMS Admin</DialogTitle>
-            <DialogDescription className="text-center">
-              Masukkan passcode untuk mengelola produk website.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleGateSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="passcode">Passcode</Label>
-              <Input
-                id="passcode"
-                type="password"
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Masukkan passcode"
-                autoFocus
-              />
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 px-4 text-center text-muted-foreground">
+              <PackageSearch className="h-10 w-10 mb-3 opacity-50" />
+              <p className="text-sm font-medium">Tidak ada produk ditemukan.</p>
+              <p className="text-xs mt-1">
+                Ubah filter/pencarian atau tambahkan produk baru.
+              </p>
             </div>
-            {gateError && (
-              <p className="text-sm text-destructive">{gateError}</p>
-            )}
-            <Button type="submit" className="w-full" disabled={gateLoading}>
-              {gateLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Masuk
-            </Button>
-            <p className="text-xs text-center text-muted-foreground">
-              Passcode demo: <code className="font-mono font-semibold">admin123</code>
-            </p>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Main CMS panel */}
-      <Dialog open={panelOpen} onOpenChange={setPanelOpen}>
-        <DialogContent
-          className="sm:max-w-3xl lg:max-w-5xl p-0 gap-0 overflow-hidden"
-          showCloseButton={false}
-        >
-          {/* Header */}
-          <DialogHeader className="px-6 py-5 border-b bg-secondary/50">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                  <Settings2 className="h-5 w-5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <DialogTitle className="text-lg">Kelola Produk</DialogTitle>
-                  <DialogDescription className="text-sm leading-snug">
-                    Tambah, ubah, atau hapus produk yang tampil di website.
-                  </DialogDescription>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={fetchProducts}
-                  disabled={listLoading}
-                  aria-label="Muat ulang daftar produk"
-                >
-                  <RefreshCw className={`h-4 w-4 ${listLoading ? "animate-spin" : ""}`} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setPanelOpen(false)}
-                  aria-label="Tutup panel"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {/* Toolbar */}
-          <div className="flex flex-col sm:flex-row gap-3 px-6 py-4 border-b">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama produk..."
-                className="pl-9"
-                aria-label="Cari produk"
-              />
-            </div>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-full sm:w-56" aria-label="Filter kategori">
-                <SelectValue placeholder="Semua kategori" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua kategori</SelectItem>
-                {categories.map((c) => (
-                  <SelectItem key={c.slug} value={c.slug}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={openCreate} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Tambah Produk
-            </Button>
-          </div>
-
-          {/* Product list */}
-          <div className="max-h-[55vh] overflow-y-auto scrollbar-thin">
-            <div className="px-6 py-4">
-              {listLoading ? (
-                <div className="space-y-3">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <Skeleton key={i} className="h-16 w-full rounded-xl" />
-                  ))}
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 px-4 text-center text-muted-foreground">
-                  <PackageSearch className="h-10 w-10 mb-3 opacity-50" />
-                  <p className="text-sm font-medium">Tidak ada produk ditemukan.</p>
-                  <p className="text-xs mt-1">
-                    Ubah filter/pencarian atau tambahkan produk baru.
-                  </p>
-                </div>
-              ) : (
-                <ul className="space-y-2.5">
-                  <AnimatePresence initial={false}>
-                    {filtered.map((p) => (
-                      <motion.li
-                        key={p.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.97 }}
-                        transition={{ duration: 0.18 }}
-                        className="flex items-center gap-3 sm:gap-4 rounded-xl border bg-card p-3 hover:shadow-sm transition-shadow"
+          ) : (
+            <ul className="space-y-2.5">
+              <AnimatePresence initial={false}>
+                {filtered.map((p) => (
+                  <motion.li
+                    key={p.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex items-center gap-3 sm:gap-4 rounded-xl border bg-card p-3 hover:shadow-sm transition-shadow"
+                  >
+                    <div className="relative h-12 w-12 sm:h-14 sm:w-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                      <Image
+                        src={p.image}
+                        alt={p.name}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium leading-snug truncate">
+                        {p.name}
+                      </p>
+                      <Badge variant="secondary" className="mt-1 text-[11px]">
+                        {CATEGORY_LABEL[p.category] ?? p.category}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => openEdit(p)}
+                        aria-label={`Edit ${p.name}`}
                       >
-                        <div className="relative h-12 w-12 sm:h-14 sm:w-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
-                          <Image
-                            src={p.image}
-                            alt={p.name}
-                            fill
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium leading-snug truncate">
-                            {p.name}
-                          </p>
-                          <Badge variant="secondary" className="mt-1 text-[11px]">
-                            {CATEGORY_LABEL[p.category] ?? p.category}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9"
-                            onClick={() => openEdit(p)}
-                            aria-label={`Edit ${p.name}`}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-9 w-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                            onClick={() => setDeleting(p)}
-                            aria-label={`Hapus ${p.name}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </ul>
-              )}
-            </div>
-          </div>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => setDeleting(p)}
+                        aria-label={`Hapus ${p.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+        </div>
+      </div>
 
-          {/* Footer */}
-          <div className="px-6 py-3 border-t bg-secondary/50 flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">
-              {products ? `${products.length} produk total` : "Memuat..."}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Perubahan langsung tampil di website.
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Footer */}
+      <div className="px-6 py-3 border-t bg-secondary/50 flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">
+          {products ? `${products.length} produk total` : "Memuat..."}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Perubahan langsung tampil di website.
+        </p>
+      </div>
 
-      {/* Add / Edit form */}
+      {/* Add / Edit form (modal sub-dialog) */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -710,6 +596,6 @@ export function ProductCMS() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </div>
   );
 }

@@ -1,16 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { loadSiteContent } from "@/lib/load-site-content";
 
 export const dynamic = "force-dynamic";
-
-const VALID_CATEGORIES = [
-  "coconut-derivative",
-  "spices",
-  "fruits",
-  "charcoal-briquettes",
-  "oil",
-  "other-product",
-];
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -72,7 +64,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (body.category !== undefined) {
       const category = body.category.trim();
-      if (!VALID_CATEGORIES.includes(category)) {
+      const validSlugs = (await loadSiteContent()).categories.map((c) => c.slug);
+      if (!validSlugs.includes(category)) {
         return NextResponse.json(
           { error: "Kategori produk tidak valid." },
           { status: 400 }

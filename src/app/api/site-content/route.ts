@@ -18,6 +18,20 @@ function readRow() {
   return db.siteContent.findUnique({ where: { id: "site" } });
 }
 
+// Pull the category slugs out of a (possibly partial) content object.
+function extractCategorySlugs(content: unknown): string[] {
+  if (!content || typeof content !== "object") return [];
+  const cats = (content as { categories?: unknown }).categories;
+  if (!Array.isArray(cats)) return [];
+  return cats
+    .map((c) =>
+      c && typeof c === "object" && "slug" in c
+        ? String((c as { slug: unknown }).slug)
+        : ""
+    )
+    .filter(Boolean);
+}
+
 // Returns the full editable site content, deep-merged over the hardcoded
 // defaults. Self-heals the table on first access if it does not exist yet.
 export async function GET() {
@@ -56,7 +70,9 @@ export async function GET() {
 }
 
 // Saves the full content object (sent by the CMS) as a JSON string in the
-// singleton row. Self-heals the table on first save if it does not exist.
+// singleton row. When a product category has been removed, any products still
+// assigned to it are reassigned to the first remaining category so they never
+// disappear. Self-heals the table on first save if it does not exist.
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
@@ -68,13 +84,48 @@ export async function PATCH(request: Request) {
     }
     const data = JSON.stringify(body);
 
+    // Detect removed categories and reassign their products before saving.
+    let prevSlugs: string[] = [];
+    try {
+      const prev = await readRow();
+      if (prev?.data) {
+        try {
+          prevSlugs = extractCategorySlugs(JSON.parse(prev.data));
+        } catch {
+          prevSlugs = [];
+        }
+      }
+    } catch {
+      prevSlugs = [];
+    }
+    const newSlugs = extractCategorySlugs(body);
+    const removedSlugs = prevSlugs.filter((s) => !newSlugs.includes(s));
+    let reassigned = 0;
+    if (removedSlugs.length && newSlugs.length) {
+      const fallback = newSlugs[0];
+      try {
+        const result = await db.product.updateMany({
+          where: { category: { in: removedSlugs } },
+          data: { category: fallback },
+        });
+        reassigned = result.count;
+      } catch (e) {
+        console.warn("product reassign failed:", e);
+      }
+    }
+
     try {
       await db.siteContent.upsert({
         where: { id: "site" },
         create: { id: "site", data },
         update: { data },
       });
-      return NextResponse.json({ success: true, content: mergeSiteContent(body) });
+      return NextResponse.json({
+        success: true,
+        content: mergeSiteContent(body),
+        reassigned,
+        removedCategories: removedSlugs,
+      });
     } catch (upsertError) {
       if (looksLikeMissingTable(upsertError)) {
         await ensureSiteContentTable();
@@ -83,7 +134,12 @@ export async function PATCH(request: Request) {
           create: { id: "site", data },
           update: { data },
         });
-        return NextResponse.json({ success: true, content: mergeSiteContent(body) });
+        return NextResponse.json({
+          success: true,
+          content: mergeSiteContent(body),
+          reassigned,
+          removedCategories: removedSlugs,
+        });
       }
       throw upsertError;
     }
