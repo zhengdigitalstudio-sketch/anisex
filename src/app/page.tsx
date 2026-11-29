@@ -8,7 +8,6 @@ import { Services } from "@/components/sections/services";
 import { WhyUs } from "@/components/sections/why-us";
 import { Gallery } from "@/components/sections/gallery";
 import { Team } from "@/components/sections/team";
-import { Blog } from "@/components/sections/blog";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
 import { SiteContentProvider } from "@/components/site-content-provider";
@@ -36,7 +35,6 @@ export default async function Home() {
           <WhyUs />
           <Gallery />
           <Team />
-          <Blog />
           <Contact />
         </main>
         <Footer />

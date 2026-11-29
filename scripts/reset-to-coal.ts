@@ -1,8 +1,9 @@
 // One-off reset for the PRODUCTION database: delete every product and uploaded
-// product image, and switch the site categories to the three coal categories
-// (Thermal, Coking, Anthracite). Other site-content the admin has already
-// edited (hero text, about, gallery, footer, ...) is preserved -- only the
-// categories and the hero stats (which changed 7->3) are replaced.
+// product image, delete all blog posts (the blog feature was removed), and
+// switch the site categories to the three coal categories (Thermal, Coking,
+// Anthracite). Other site-content the admin has already edited (hero text,
+// about, gallery, footer, ...) is preserved -- only the categories and the hero
+// stats (which changed 7->3) are replaced.
 //
 // Run once against the production Turso database:
 //   DATABASE_URL="libsql://..." bun scripts/reset-to-coal.ts
@@ -20,6 +21,7 @@ async function main() {
 
   const products = await db.product.deleteMany({});
   const images = await db.productImage.deleteMany({});
+  const posts = await db.blogPost.deleteMany({});
 
   // Replace only categories + hero.stats, keep every other field the admin
   // may have edited.
@@ -53,6 +55,7 @@ async function main() {
   console.log("Reset complete:");
   console.log(`  deleted ${products.count} products`);
   console.log(`  deleted ${images.count} product images`);
+  console.log(`  deleted ${posts.count} blog posts (blog feature removed)`);
   console.log(
     `  categories set to ${PRODUCT_CATEGORIES.length} coal categories: ${PRODUCT_CATEGORIES.map((c) => c.slug).join(", ")}`
   );
