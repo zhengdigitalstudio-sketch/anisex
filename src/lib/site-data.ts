@@ -10,6 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Services", href: "#services" },
   { label: "Gallery", href: "#gallery" },
   { label: "Team", href: "#team" },
+  { label: "Partnership", href: "#partners" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -518,6 +519,29 @@ function deepMerge<T>(base: T, override: unknown): T {
 }
 
 /** Merge stored CMS overrides over the hardcoded defaults. */
+/**
+ * Blog sudah dihapus dari situs (section-nya tidak ada lagi), tapi tab CMS
+ * admin yang masih terbuka dengan draft lama bisa menyimpan item "Blog"
+ * kembali ke navbar — dan footer ikut merender list yang sama. Bersihkan
+ * item berbau blog di satu titik kunci ini dan pastikan link Partnership
+ * ke section #partners selalu ada, urut setelah Team / sebelum Contact.
+ */
+export function sanitizeNavItems(items: NavItem[]): NavItem[] {
+  const base = Array.isArray(items) ? items : [];
+  const kept = base.filter(
+    (it) =>
+      !/blog/i.test(String(it?.label ?? "")) && !/^#blog$/i.test(String(it?.href ?? ""))
+  );
+  const hasPartnership = kept.some((it) => /^#partners$/i.test(String(it?.href ?? "")));
+  if (!hasPartnership) {
+    const idx = kept.findIndex((it) => /^#contact$/i.test(String(it?.href ?? "")));
+    kept.splice(idx === -1 ? kept.length : idx, 0, { label: "Partnership", href: "#partners" });
+  }
+  return kept;
+}
+
 export function mergeSiteContent(overrides: unknown): SiteContent {
-  return deepMerge(DEFAULT_SITE_CONTENT, overrides);
+  const merged = deepMerge(DEFAULT_SITE_CONTENT, overrides);
+  merged.navbar.items = sanitizeNavItems(merged.navbar.items);
+  return merged;
 }

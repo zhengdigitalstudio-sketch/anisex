@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ensureSiteContentTable } from "@/lib/load-site-content";
-import { mergeSiteContent } from "@/lib/site-data";
+import { mergeSiteContent, sanitizeNavItems } from "@/lib/site-data";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +81,11 @@ export async function PATCH(request: Request) {
         { error: "Payload konten tidak valid." },
         { status: 400 }
       );
+    }
+    // Blog sudah dihapus dari situs; tab CMS lama yang masih terbuka bisa
+    // menyimpan draft ber-item "Blog" kembali. Cuci navbar sebelum disimpan.
+    if (body.navbar && Array.isArray(body.navbar.items)) {
+      body.navbar.items = sanitizeNavItems(body.navbar.items);
     }
     const data = JSON.stringify(body);
 
