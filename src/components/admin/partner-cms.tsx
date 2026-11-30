@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import {
-  useSiteContent,
-  useSiteContentRefresh,
-} from "@/components/site-content-provider";
 import type { PartnerItem, SiteContent } from "@/lib/site-data";
 import {
-  Handshake,
   Loader2,
-  Save,
   Plus,
   Trash2,
   ChevronUp,
   ChevronDown,
   ImagePlus,
-  RefreshCw,
 } from "lucide-react";
 
 // --- Image compression + upload (same flow as the site-content editor) ------
@@ -264,195 +257,113 @@ function PartnerCardEditor({
   );
 }
 
-// --- Main panel (embedded in /admin as the "Partnership" tab) ----------------
+// --- "Partnership" sub-tab of the "Konten Situs" panel ----------------------
 
-export function PartnerCMSPanel() {
-  const content = useSiteContent();
-  const refresh = useSiteContentRefresh();
-  const { toast } = useToast();
-
-  const [draft, setDraft] = useState<SiteContent["partners"] | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  // Initialise the draft once from the server-loaded content; unsaved edits
-  // are kept afterwards (same behaviour as the site-content editor).
-  useEffect(() => {
-    setDraft((d) => d ?? structuredClone(content.partners));
-  }, [content]);
-
+/**
+ * Edits the partners slice of the site content. Rendered as the
+ * "Partnership" sub-tab (right after "Team") inside the "Konten Situs"
+ * panel, so partner edits are saved together with the rest of the site
+ * content through that panel's single "Simpan Perubahan" button.
+ */
+export function PartnersEditor({
+  partners,
+  onChange,
+}: {
+  partners: SiteContent["partners"];
+  onChange: (v: SiteContent["partners"]) => void;
+}) {
   const setField = (key: "eyebrow" | "title" | "subtitle", value: string) => {
-    setDraft((d) => (d ? { ...d, [key]: value } : d));
+    onChange({ ...partners, [key]: value });
   };
 
   const updateItem = (i: number, v: PartnerItem) => {
-    setDraft((d) => {
-      if (!d) return d;
-      const next = d.items.slice();
-      next[i] = v;
-      return { ...d, items: next };
-    });
+    const next = partners.items.slice();
+    next[i] = v;
+    onChange({ ...partners, items: next });
   };
 
   const removeItem = (i: number) => {
-    setDraft((d) => (d ? { ...d, items: d.items.filter((_, idx) => idx !== i) } : d));
-  };
-
-  const moveItem = (i: number, dir: -1 | 1) => {
-    setDraft((d) => {
-      if (!d) return d;
-      const j = i + dir;
-      if (j < 0 || j >= d.items.length) return d;
-      const next = d.items.slice();
-      [next[i], next[j]] = [next[j], next[i]];
-      return { ...d, items: next };
+    onChange({
+      ...partners,
+      items: partners.items.filter((_, idx) => idx !== i),
     });
   };
 
-  const addItem = () => {
-    setDraft((d) =>
-      d
-        ? { ...d, items: [...d.items, { name: "", logo: "", photo: "", website: "" }] }
-        : d
-    );
+  const moveItem = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= partners.items.length) return;
+    const next = partners.items.slice();
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange({ ...partners, items: next });
   };
 
-  const handleSave = async () => {
-    if (!draft) return;
-
-    // Drop partners that are still completely blank (no name, logo or photo)
-    // so an accidental "Tambah" click never publishes an empty card.
-    const items = draft.items.filter(
-      (p) => p.name.trim() || p.logo.trim() || p.photo.trim()
-    );
-    const payload: SiteContent = { ...content, partners: { ...draft, items } };
-
-    setSaving(true);
-    try {
-      const res = await fetch("/api/site-content", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menyimpan.");
-      await refresh();
-      toast({ title: "Data partnership berhasil disimpan." });
-    } catch (err) {
-      toast({
-        title: "Gagal menyimpan partnership",
-        description: err instanceof Error ? err.message : undefined,
-        variant: "destructive",
-      });
-    } finally {
-      setSaving(false);
-    }
+  const addItem = () => {
+    onChange({
+      ...partners,
+      items: [...partners.items, { name: "", logo: "", photo: "", website: "" }],
+    });
   };
 
   return (
-    <div className="rounded-lg border bg-card overflow-hidden">
-      {/* Header */}
-      <div className="px-6 py-5 border-b bg-secondary/50">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-              <Handshake className="h-5 w-5 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg font-medium">Kelola Partnership</h2>
-              <p className="text-sm leading-snug text-muted-foreground">
-                Edit nama mitra, unggah foto & logo, urutkan, tambah atau hapus mitra.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setDraft(structuredClone(content.partners))}
-            aria-label="Muat ulang dari server"
-            title="Muat ulang dari server"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
+    <div className="space-y-5">
+      <div className="space-y-3 rounded-md border border-border/60 p-3 bg-secondary/30">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Eyebrow</Label>
+          <Input
+            value={partners.eyebrow}
+            onChange={(e) => setField("eyebrow", e.target.value)}
+            className="h-9 text-sm"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Judul</Label>
+          <Input
+            value={partners.title}
+            onChange={(e) => setField("title", e.target.value)}
+            className="h-9 text-sm"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Sub Judul</Label>
+          <Input
+            value={partners.subtitle}
+            onChange={(e) => setField("subtitle", e.target.value)}
+            className="h-9 text-sm"
+          />
         </div>
       </div>
 
-      {/* Editor body */}
-      <div className="overflow-y-auto scrollbar-thin px-6 py-5 max-h-[60vh] space-y-5">
-        {!draft ? (
-          <p className="text-sm text-muted-foreground">Memuat...</p>
-        ) : (
-          <>
-            <div className="space-y-3 rounded-md border border-border/60 p-3 bg-secondary/30">
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Eyebrow</Label>
-                <Input
-                  value={draft.eyebrow}
-                  onChange={(e) => setField("eyebrow", e.target.value)}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Judul</Label>
-                <Input
-                  value={draft.title}
-                  onChange={(e) => setField("title", e.target.value)}
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Sub Judul</Label>
-                <Input
-                  value={draft.subtitle}
-                  onChange={(e) => setField("subtitle", e.target.value)}
-                  className="h-9 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                Section hanya tampil di website jika ada minimal satu mitra.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-8 gap-1 text-xs shrink-0"
-                onClick={addItem}
-              >
-                <Plus className="h-4 w-4" /> Tambah Mitra
-              </Button>
-            </div>
-
-            <div className="space-y-3">
-              {draft.items.map((partner, i) => (
-                <PartnerCardEditor
-                  key={i}
-                  partner={partner}
-                  onChange={(v) => updateItem(i, v)}
-                  onRemove={() => removeItem(i)}
-                  onMove={(dir) => moveItem(i, dir)}
-                />
-              ))}
-              {draft.items.length === 0 && (
-                <p className="text-xs text-muted-foreground italic px-1">
-                  Belum ada mitra. Klik &ldquo;Tambah Mitra&rdquo; untuk menambahkan.
-                </p>
-              )}
-            </div>
-          </>
-        )}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          Section ini tampil di website tepat setelah bagian Team.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1 text-xs shrink-0"
+          onClick={addItem}
+        >
+          <Plus className="h-4 w-4" /> Tambah Mitra
+        </Button>
       </div>
 
-      {/* Footer */}
-      <div className="border-t bg-secondary/50 px-6 py-3 flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          Perubahan langsung tampil di website setelah disimpan.
-        </p>
-        <Button onClick={handleSave} disabled={saving || !draft} className="gap-2">
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Simpan Perubahan
-        </Button>
+      <div className="space-y-3">
+        {partners.items.map((partner, i) => (
+          <PartnerCardEditor
+            key={i}
+            partner={partner}
+            onChange={(v) => updateItem(i, v)}
+            onRemove={() => removeItem(i)}
+            onMove={(dir) => moveItem(i, dir)}
+          />
+        ))}
+        {partners.items.length === 0 && (
+          <p className="text-xs text-muted-foreground italic px-1">
+            Belum ada mitra. Klik &ldquo;Tambah Mitra&rdquo; untuk menambahkan foto
+            &amp; nama mitra.
+          </p>
+        )}
       </div>
     </div>
   );

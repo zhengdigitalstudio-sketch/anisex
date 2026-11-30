@@ -6,24 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { SiteContentCMSPanel } from "@/components/admin/site-content-cms";
-import { PartnerCMSPanel } from "@/components/admin/partner-cms";
 import { ProductCMSPanel } from "@/components/admin/product-cms";
 import {
   Lock,
   Loader2,
   LogOut,
   LayoutDashboard,
-  Handshake,
   Package,
 } from "lucide-react";
 
 const AUTH_KEY = "anis-cms-authed";
 
-type Tab = "site" | "partners" | "products";
+type Tab = "site" | "products";
 
 const TABS: { key: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "site", label: "Konten Situs", icon: LayoutDashboard },
-  { key: "partners", label: "Partnership", icon: Handshake },
   { key: "products", label: "Produk", icon: Package },
 ];
 
@@ -170,7 +167,6 @@ export function AdminDashboard() {
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
         {tab === "site" && <SiteContentCMSPanel />}
-        {tab === "partners" && <PartnerCMSPanel />}
         {tab === "products" && <ProductCMSPanel />}
       </main>
     </div>

@@ -12,6 +12,7 @@ import {
 } from "@/components/site-content-provider";
 import type { SiteContent } from "@/lib/site-data";
 import { slugify } from "@/lib/slug";
+import { PartnersEditor } from "@/components/admin/partner-cms";
 import {
   LayoutDashboard,
   Loader2,
@@ -36,6 +37,7 @@ const TABS: { key: keyof SiteContent; label: string }[] = [
   { key: "whyUs", label: "Why Us" },
   { key: "gallery", label: "Gallery" },
   { key: "team", label: "Team" },
+  { key: "partners", label: "Partnership" },
   { key: "contact", label: "Contact" },
   { key: "footer", label: "Footer" },
   { key: "categories", label: "Categories" },
@@ -536,7 +538,7 @@ export function SiteContentCMSPanel() {
             <div className="min-w-0">
               <h2 className="text-lg font-medium">Kelola Konten Situs</h2>
               <p className="text-sm leading-snug text-muted-foreground">
-                Edit teks, judul, logo, gambar, dan kategori di seluruh halaman.
+                Edit teks, judul, logo, gambar, kategori, dan mitra di seluruh halaman.
               </p>
             </div>
           </div>
@@ -574,17 +576,22 @@ export function SiteContentCMSPanel() {
 
       {/* Editor body */}
       <div className="overflow-y-auto scrollbar-thin px-6 py-5 max-h-[60vh]">
-        {draft && activeTab !== "categories" ? (
-          <Field
-            label=""
-            value={draft[activeTab] as unknown as Json}
-            onChange={(v) => setSlice(activeTab, v)}
+        {draft && activeTab === "partners" ? (
+          <PartnersEditor
+            partners={draft.partners}
+            onChange={(v) => setSlice("partners", v)}
           />
         ) : draft && activeTab === "categories" ? (
           <CategoriesEditor
             categories={draft.categories}
             savedSlugs={savedSlugs}
             onChange={(v) => setSlice("categories", v)}
+          />
+        ) : draft ? (
+          <Field
+            label=""
+            value={draft[activeTab] as unknown as Json}
+            onChange={(v) => setSlice(activeTab, v)}
           />
         ) : (
           <p className="text-sm text-muted-foreground">Memuat...</p>
