@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ImagePlus } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 import type { PartnerItem } from "@/lib/site-data";
 
@@ -68,13 +68,14 @@ function PartnerCard({ partner }: { partner: PartnerItem }) {
 
 /**
  * Partnership section, managed from the "Partnership" tab of the /admin CMS.
- * Renders nothing until at least one partner exists, so the homepage stays
- * identical to before the feature was added until the admin publishes partners.
+ * Always rendered right after the Team section: while no partner has been
+ * added yet, dashed placeholder tiles show where partner photos will appear
+ * once they are uploaded from the CMS.
  */
 export function Partners() {
   const { partners } = useSiteContent();
 
-  if (!partners?.items?.length) return null;
+  const items = partners?.items ?? [];
 
   return (
     <section id="partners" className="py-20 sm:py-28 bg-background">
@@ -98,17 +99,29 @@ export function Partners() {
         </motion.div>
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {partners.items.map((partner, i) => (
-            <motion.div
-              key={partner.name + i}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: (i % 3) * 0.12 }}
-            >
-              <PartnerCard partner={partner} />
-            </motion.div>
-          ))}
+          {items.length > 0
+            ? items.map((partner, i) => (
+                <motion.div
+                  key={partner.name + i}
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.55, delay: (i % 3) * 0.12 }}
+                >
+                  <PartnerCard partner={partner} />
+                </motion.div>
+              ))
+            : [0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="flex aspect-[16/10] flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border bg-secondary/50 text-muted-foreground"
+                >
+                  <ImagePlus className="h-8 w-8" aria-hidden="true" />
+                  <p className="px-4 text-center text-xs uppercase tracking-[0.2em]">
+                    Partner photo coming soon
+                  </p>
+                </div>
+              ))}
         </div>
       </div>
     </section>
